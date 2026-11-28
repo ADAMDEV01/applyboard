@@ -215,3 +215,21 @@ textarea { resize: vertical; }
 .demo-button { margin-top: 12px; }
 @media (max-width: 900px) { .applications-actions { justify-content: flex-start; } .kanban-board { grid-template-columns: repeat(6, 190px); } }
 @media (max-width: 680px) { .page-heading { align-items: flex-start; flex-direction: column; } .applications-actions { width: 100%; } .applications-actions .button { flex: 1; } }
+
+/* Dashboard and authentication polish */
+.dashboard-skeleton { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.dashboard-skeleton span { display:block; height:145px; border-radius:14px; background:linear-gradient(100deg,#edf0f6 25%,#f7f8fb 38%,#edf0f6 60%); background-size:300% 100%; animation:dashboard-shimmer 1.4s ease infinite; }
+@keyframes dashboard-shimmer { to { background-position-x:-150%; } }
+.donut-wrap { position:relative; width:min(100%,240px); height:100%; min-height:220px; }
+.donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+.donut-center strong { color:#202941; font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; }
+.donut-center span { color:#7b8497; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
+.password-field { position:relative; display:block; }
+.password-field input { padding-right:44px; }
+.password-toggle { position:absolute; top:50%; right:10px; transform:translateY(-50%); display:grid; place-items:center; width:28px; height:28px; border:0; border-radius:6px; color:#68738a; background:transparent; }
+.password-toggle:hover { background:#f0f2f7; color:#344058; }
+.forgot-password { justify-self:end; padding:0; border:0; color:#5268d8; background:transparent; font-size:11px; font-weight:700; }
+.password-help { margin:0; color:#7b8497; font-size:11px; line-height:1.6; }
+.main-nav a.active { color:#5268d8; background:#edf0ff; border-radius:8px; }
+@media (max-width:900px) { .dashboard-skeleton { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:620px) { .dashboard-skeleton { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .donut-wrap { min-height:190px; } }

@@ -19,22 +19,35 @@ import { ApplicationTable } from '../components/ApplicationTable'
 import { Modal } from '../components/Modal'
 import type { Application, ApplicationInput } from '../types'
 
-const chartColors = ['#5268d8', '#43a58e', '#e8a447', '#be71bc', '#e26e73', '#8b97aa']
+const statusColors: Record<string, string> = { applied: '#5268d8', replied: '#43a58e', interview: '#be71bc', offer: '#23866b', rejected: '#e26e73', ghosted: '#e8a447' }
+
+type MetricIconName = 'applications' | 'responses' | 'time' | 'followups'
+function MetricGlyph({ name }: { name: MetricIconName }) {
+  const paths: Record<MetricIconName, string> = {
+    applications: 'M4 5h16v15H4z M8 9h8 M8 13h5',
+    responses: 'M4 5h16v11H9l-5 4z M8 9h8',
+    time: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+    followups: 'M7 3v4 M17 3v4 M4 6h16v15H4z M8 12h8 M8 16h5',
+  }
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
+}
 
 function MetricCard({
   label,
   value,
   detail,
   accent,
+  icon,
 }: {
   label: string
   value: string
   detail: string
   accent: string
+  icon: MetricIconName
 }) {
   return (
     <article className="metric-card">
-      <span className={`metric-icon ${accent}`}>{label.slice(0, 1)}</span>
+      <span className={`metric-icon ${accent}`}><MetricGlyph name={icon} /></span>
       <p className="metric-label">{label}</p>
       <strong className="metric-value">{value}</strong>
       <span className="metric-detail">{detail}</span>
@@ -76,8 +89,8 @@ export function DashboardPage() {
       <section className="page-heading">
         <div>
           <p className="eyebrow">YOUR SEARCH OVERVIEW</p>
-          <h1>Good progress starts with a clear view.</h1>
-          <p className="muted">Track the work behind your next opportunity.</p>
+          <h1>Hi Adam, you have {summary?.total_applications ?? 0} applications.</h1>
+          <p className="muted">Keep every opportunity moving with a clear view of responses and next steps.</p>
         </div>
         {!api.isDemo() && <button className="button button-primary" onClick={() => setEditing('new')} type="button">
           <span aria-hidden="true">＋</span> Add application
@@ -85,17 +98,17 @@ export function DashboardPage() {
       </section>
 
       {error && <div className="error-banner" role="alert">{error.message}</div>}
-      {(summaryQuery.isLoading || platformQuery.isLoading || applicationsQuery.isLoading) && (
-        <div className="loading-line" role="status">Loading your dashboard…</div>
+      {!summary && (summaryQuery.isLoading || platformQuery.isLoading || applicationsQuery.isLoading) && (
+        <div className="dashboard-skeleton" role="status" aria-label="Loading dashboard"><span /><span /><span /><span /></div>
       )}
 
       {summary && (
         <>
           <section className="metric-grid" aria-label="Application summary">
-            <MetricCard accent="icon-blue" label="Applications" value={String(summary.total_applications)} detail="Total tracked" />
-            <MetricCard accent="icon-green" label="Response rate" value={`${Math.round(summary.response_rate * 100)}%`} detail={`${summary.responded_applications} with a recorded response`} />
-            <MetricCard accent="icon-amber" label="First response" value={summary.average_time_to_first_response_days === null ? '—' : `${summary.average_time_to_first_response_days}d`} detail="Average time to respond" />
-            <MetricCard accent="icon-purple" label="Follow-ups" value={String(summary.upcoming_followups.length)} detail="Scheduled in the next 30 days" />
+            <MetricCard accent="icon-blue" icon="applications" label="Applications" value={String(summary.total_applications)} detail="Total tracked" />
+            <MetricCard accent="icon-green" icon="responses" label="Response rate" value={`${Math.round(summary.response_rate * 100)}%`} detail={`${summary.responded_applications} with a recorded response`} />
+            <MetricCard accent="icon-amber" icon="time" label="First response" value={summary.average_time_to_first_response_days === null ? 'N/A' : `${Number(summary.average_time_to_first_response_days).toFixed(1)} days`} detail={summary.average_time_to_first_response_days === null ? "No recorded responses yet" : "Average time to respond"} />
+            <MetricCard accent="icon-purple" icon="followups" label="Follow-ups" value={String(summary.upcoming_followups.length)} detail="Scheduled in the next 30 days" />
           </section>
 
           {!hasData ? (
@@ -113,19 +126,19 @@ export function DashboardPage() {
                     <div><h2>Application outcomes</h2><p className="muted">Current status across your search</p></div>
                   </div>
                   <div className="chart-area">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <div className="donut-wrap"><ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={summary.by_status.filter((item) => item.count > 0)} dataKey="count" nameKey="status" innerRadius={58} outerRadius={92} paddingAngle={4}>
-                          {summary.by_status.filter((item) => item.count > 0).map((item, index) => (
-                            <Cell key={item.status} fill={chartColors[index % chartColors.length]} />
+                          {summary.by_status.filter((item) => item.count > 0).map((item) => (
+                            <Cell key={item.status} fill={statusColors[item.status] ?? "#8b97aa"} />
                           ))}
                         </Pie>
                         <Tooltip formatter={(value, name) => [value, name]} />
                       </PieChart>
-                    </ResponsiveContainer>
+                    </ResponsiveContainer><div className="donut-center"><strong>{summary.total_applications}</strong><span>Total</span></div></div>
                     <div className="chart-legend">
-                      {summary.by_status.filter((item) => item.count > 0).map((item, index) => (
-                        <span key={item.status}><i style={{ background: chartColors[index % chartColors.length] }} />{item.status}<b>{item.count}</b></span>
+                      {summary.by_status.filter((item) => item.count > 0).map((item) => (
+                        <span key={item.status}><i style={{ background: statusColors[item.status] ?? "#8b97aa" }} />{item.status}<b>{item.count}</b></span>
                       ))}
                     </div>
                   </div>
@@ -145,7 +158,7 @@ export function DashboardPage() {
                           <Bar dataKey="response_rate" fill="#5268d8" radius={[6, 6, 0, 0]} maxBarSize={42} />
                         </BarChart>
                       </ResponsiveContainer>
-                    ) : <p className="chart-empty">Add applications from different platforms to compare response rates.</p>}
+                    ) : <p className="chart-empty">You have {summary.total_applications} applications, but no platform details are recorded yet. Add the source platform when creating or editing an application to compare response rates here.</p>}
                   </div>
                 </article>
               </section>
@@ -162,7 +175,7 @@ export function DashboardPage() {
                       <div><Link to={`/applications/${application.id}`}>{application.company}</Link><p>{application.role}</p></div>
                       <time>{application.follow_up_at ? new Date(application.follow_up_at).toLocaleDateString() : ''}</time>
                     </div>
-                  )) : <p className="empty-copy">No upcoming follow-ups. Schedule a reminder on an application to keep it moving.</p>}
+                  )) : <div className="empty-copy">No upcoming follow-ups. Schedule a reminder on an application to keep it moving.<br /><Link className="text-button" to="/applications">Add a follow-up</Link></div>}
                 </article>
                 <article className="panel ghost-panel">
                   <div className="panel-heading">
