@@ -37,7 +37,7 @@ function MetricCard({
   value,
   detail,
   accent,
-  icon: Icon,
+  icon,
 }: {
   label: string
   value: string
