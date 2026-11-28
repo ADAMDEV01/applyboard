@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   BrowserRouter,
   Link,
+  NavLink,
   Navigate,
   Outlet,
   Route,
@@ -75,8 +76,8 @@ function ProtectedLayout() {
           <span>Applyboard</span>
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
-          <Link to="/">Dashboard</Link>
-          <Link to="/applications">Applications</Link>
+          <NavLink to="/" end className={({ isActive }) => isActive ? "active" : ""}>Dashboard</NavLink>
+          <NavLink to="/applications" className={({ isActive }) => isActive ? "active" : ""}>Applications</NavLink>
         </nav>
         <button className="button button-quiet" onClick={logout} type="button">
           Sign out
