@@ -12,7 +12,6 @@ import {
   YAxis,
 } from 'recharts'
 import { useState } from 'react'
-import { BriefcaseBusiness, CalendarClock, MessageCircle, Timer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { ApplicationForm } from '../components/ApplicationForm'
@@ -21,6 +20,17 @@ import { Modal } from '../components/Modal'
 import type { Application, ApplicationInput } from '../types'
 
 const statusColors: Record<string, string> = { applied: '#5268d8', replied: '#43a58e', interview: '#be71bc', offer: '#23866b', rejected: '#e26e73', ghosted: '#e8a447' }
+
+type MetricIconName = 'applications' | 'responses' | 'time' | 'followups'
+function MetricGlyph({ name }: { name: MetricIconName }) {
+  const paths: Record<MetricIconName, string> = {
+    applications: 'M4 5h16v15H4z M8 9h8 M8 13h5',
+    responses: 'M4 5h16v11H9l-5 4z M8 9h8',
+    time: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+    followups: 'M7 3v4 M17 3v4 M4 6h16v15H4z M8 12h8 M8 16h5',
+  }
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
+}
 
 function MetricCard({
   label,
@@ -33,11 +43,11 @@ function MetricCard({
   value: string
   detail: string
   accent: string
-  icon: typeof BriefcaseBusiness
+  icon: MetricIconName
 }) {
   return (
     <article className="metric-card">
-      <span className={`metric-icon ${accent}`}><Icon size={18} strokeWidth={1.9} /></span>
+      <span className={`metric-icon ${accent}`}><MetricGlyph name={icon} /></span>
       <p className="metric-label">{label}</p>
       <strong className="metric-value">{value}</strong>
       <span className="metric-detail">{detail}</span>
@@ -95,10 +105,10 @@ export function DashboardPage() {
       {summary && (
         <>
           <section className="metric-grid" aria-label="Application summary">
-            <MetricCard accent="icon-blue" icon={BriefcaseBusiness} label="Applications" value={String(summary.total_applications)} detail="Total tracked" />
-            <MetricCard accent="icon-green" icon={MessageCircle} label="Response rate" value={`${Math.round(summary.response_rate * 100)}%`} detail={`${summary.responded_applications} with a recorded response`} />
-            <MetricCard accent="icon-amber" icon={Timer} label="First response" value={summary.average_time_to_first_response_days === null ? 'N/A' : `${Number(summary.average_time_to_first_response_days).toFixed(1)} days`} detail={summary.average_time_to_first_response_days === null ? "No recorded responses yet" : "Average time to respond"} />
-            <MetricCard accent="icon-purple" icon={CalendarClock} label="Follow-ups" value={String(summary.upcoming_followups.length)} detail="Scheduled in the next 30 days" />
+            <MetricCard accent="icon-blue" icon="applications" label="Applications" value={String(summary.total_applications)} detail="Total tracked" />
+            <MetricCard accent="icon-green" icon="responses" label="Response rate" value={`${Math.round(summary.response_rate * 100)}%`} detail={`${summary.responded_applications} with a recorded response`} />
+            <MetricCard accent="icon-amber" icon="time" label="First response" value={summary.average_time_to_first_response_days === null ? 'N/A' : `${Number(summary.average_time_to_first_response_days).toFixed(1)} days`} detail={summary.average_time_to_first_response_days === null ? "No recorded responses yet" : "Average time to respond"} />
+            <MetricCard accent="icon-purple" icon="followups" label="Follow-ups" value={String(summary.upcoming_followups.length)} detail="Scheduled in the next 30 days" />
           </section>
 
           {!hasData ? (
